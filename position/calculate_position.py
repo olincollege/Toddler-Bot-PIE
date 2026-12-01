@@ -27,7 +27,7 @@ def calculate_current_position(theta_l, theta_r, phi):
     w = 157.48  # mm
     h = 40.64  # mm
     x_end = 1829  # mm
-    winch_to_marker_dist = sqrt(h^2 + w^2/4)
+    winch_to_marker_dist = sqrt(h**2 + w**2/4)
     winch_to_marker_angle = arctan2(h, w/2)
 
     # calculate string lengths
