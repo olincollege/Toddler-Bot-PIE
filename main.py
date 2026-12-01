@@ -40,17 +40,17 @@ def draw_with_subpoints(motors, sensors, points, dist):
     draw by linearly spacing points
     """
     theta_l, theta_r = sensors.Encoders() #encoder readings
-    phi = sensors.IMU() #IMU reading
+    phi = 0#sensors.IMU() #IMU reading
     initial_pos, _ = calculate_current_position(theta_l, theta_r, phi)
     points.append((*initial_pos, 0))
-    
+
     for point in points:
         # break down point into coordinates and whether the marker should be down
         coords = point[:-1]
         down = point[2]
         
         theta_l, theta_r = sensors.Encoders() #encoder readings
-        phi = sensors.IMU() #IMU reading
+        phi = 0#sensors.IMU() #IMU reading
         current_pos, _ = calculate_current_position(theta_l, theta_r, phi)
         subpoints = space_points_linearly(current_pos, coords, dist)
         #if down:
@@ -60,7 +60,7 @@ def draw_with_subpoints(motors, sensors, points, dist):
 
         for subpoint in subpoints:
             theta_l, theta_r = sensors.Encoders() #encoder readings
-            phi = sensors.IMU() #IMU reading
+            phi = 0#sensors.IMU() #IMU reading
             current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
             next_lengths = calculate_next_position(*subpoint, phi)
             diff_lengths = calculate_position_difference(current_lengths, next_lengths)

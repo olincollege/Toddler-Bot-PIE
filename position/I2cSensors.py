@@ -17,12 +17,12 @@ class Sensors:
         i2c = board.I2C()  # uses board.SCL and board.SDA
         self.i2c_bus = SMBus(1)
         self.ESP32_addr = 8
-        self.imu = LSM6DSO32(i2c)
+        #self.imu = LSM6DSO32(i2c)
 
     def IMU(self):
         accel_x, accel_y, _ = self.imu.acceleration
         tilt = 0.0
-        for i in range(100):
+        for _ in range(100):
             tilt += arctan2(-accel_y, -accel_x)
         tilt /= 100.0
         return tilt

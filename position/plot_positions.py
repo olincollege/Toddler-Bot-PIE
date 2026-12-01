@@ -20,6 +20,7 @@ def visualize_movement(dist):
 
         for subpoint in subpoints:
             current_pos, phi = calculate_position_from_lengths(*current_lengths)
+            phi = 0
             x_coords.append(current_pos[0])
             y_coords.append(current_pos[1])
             next_lengths = calculate_next_position(*subpoint, phi)
