@@ -2,7 +2,7 @@ from matplotlib import pyplot as plt
 import numpy as np
 from calculate_position import *
 
-def visualize_movement():
+def visualize_movement(dist):
     """
     plot yo shit twin
     """
@@ -13,9 +13,11 @@ def visualize_movement():
     points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
 
     for point in points:
-        point = point[:-1]
+        coords = point[:-1]
+        down = point[2]
         current_pos, _ = calculate_position_from_lengths(*current_lengths)
-        subpoints = space_points_linearly(current_pos, point)
+        subpoints = space_points_linearly(current_pos, coords, dist)
+        # pull marker back or push against board depending on down
 
         for subpoint in subpoints:
             current_pos, phi = calculate_position_from_lengths(*current_lengths)
@@ -41,5 +43,4 @@ def simulate_sensors(pos):
 
 
 if __name__ == "__main__":
-    #visualize_movement()
-    visualize_movement()
+    visualize_movement(10.0)

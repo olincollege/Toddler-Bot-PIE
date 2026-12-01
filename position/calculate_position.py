@@ -6,8 +6,6 @@ and how to get from one position to the next.
 from math import sqrt, sin, cos
 from numpy import array, arctan2
 from numpy.linalg import lstsq
-from scipy.constants import g as g_m
-from sympy import Symbol, diff, nsolve, sin as symsin, cos as symcos
 
 
 def calculate_current_position(theta_l, theta_r, phi):

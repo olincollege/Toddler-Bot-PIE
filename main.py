@@ -1,7 +1,6 @@
-from numpy import array
 from position.calculate_position import *
-from matplotlib import pyplot as plt
 from motors.stepper_test import MoveMotors
+from position.I2cSensors import Sensors
 
 # scan SVG for image
 
@@ -48,29 +47,38 @@ def write_short_strokes(length, motors):
         motors.move(d)
 
 
-def draw_with_subpoints(motors, points, dist):
+def draw_with_subpoints(motors, sensors, points, dist):
     """
     draw by linearly spacing points
     """
     for point in points:
+        # break down point into coordinates and whether the marker should be down
+        coords = point[:-1]
+        down = point[2]
+        
         theta_l = 0 #left encoder reading
         theta_r = 0 #right encoder reading
         phi = 0 #IMU reading
         current_pos, _ = calculate_current_position(theta_l, theta_r, phi)
-        subpoints = space_points_linearly(current_pos, point)
+        subpoints = space_points_linearly(current_pos, coords, dist)
+        #if down:
+            # push marker against board
+        #else:
+            # pull marker back
 
         for subpoint in subpoints:
-            theta_l = 0 #left encoder reading
-            theta_r = 0 #right encoder reading
-            phi = 0 #IMU reading
+            theta_l, theta_r = sensors.Encoders() #encoder readings
+            phi = sensors.IMU() #IMU reading
             current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
             next_lengths = calculate_next_position(*subpoint, phi)
             diff_lengths = calculate_position_difference(current_lengths, next_lengths)
-            # MOVE BY LENGTH DIFFERENCE
+            motors.move(diff_lengths) # Move motors by length difference
 
 
 
 
 
 motors = MoveMotors((1,0))
-draw_with_subpoints(motors, 10.0)
+sensors = Sensors()
+points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
+draw_with_subpoints(motors, sensors, points, 10.0)

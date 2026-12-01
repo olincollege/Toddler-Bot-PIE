@@ -31,4 +31,4 @@ class Sensors:
         block = self.i2c_bus.read_i2c_block_data(self.ESP32_addr, 0, 4)
         block = self.i2c_bus.read_i2c_block_data(self.ESP32_addr, 0, 4)
         angle_1, angle_2 = (block[0]*255 + block[1] - 2400)*(2*pi)/2400, (block[2]*255 + block[3] - 2400)*(2*pi)/2400
-        return angle_1, angle_2
+        return pi/2 - angle_1, pi/2 - angle_2
