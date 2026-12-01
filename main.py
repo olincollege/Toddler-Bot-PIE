@@ -4,18 +4,6 @@ from position.I2cSensors import Sensors
 
 # scan SVG for image
 
-# for point in points:
-    # get tilt angle from IMU
-    # get string angles from encoders
-    # calculate current position from sensor data
-    # calculate next position from points
-    # if pen-down coord is 1: (can change later for multi-color)
-        # put pen down
-    # else
-        # put pen up
-    # use motors to move both strings (async?)
-    # stop motors
-
 
 def write_long_strokes():
     points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
@@ -51,14 +39,18 @@ def draw_with_subpoints(motors, sensors, points, dist):
     """
     draw by linearly spacing points
     """
+    theta_l, theta_r = sensors.Encoders() #encoder readings
+    phi = sensors.IMU() #IMU reading
+    initial_pos, _ = calculate_current_position(theta_l, theta_r, phi)
+    points.append((*initial_pos, 0))
+    
     for point in points:
         # break down point into coordinates and whether the marker should be down
         coords = point[:-1]
         down = point[2]
         
-        theta_l = 0 #left encoder reading
-        theta_r = 0 #right encoder reading
-        phi = 0 #IMU reading
+        theta_l, theta_r = sensors.Encoders() #encoder readings
+        phi = sensors.IMU() #IMU reading
         current_pos, _ = calculate_current_position(theta_l, theta_r, phi)
         subpoints = space_points_linearly(current_pos, coords, dist)
         #if down:
@@ -75,10 +67,8 @@ def draw_with_subpoints(motors, sensors, points, dist):
             motors.move(diff_lengths) # Move motors by length difference
 
 
-
-
-
-motors = MoveMotors((1,0))
-sensors = Sensors()
-points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-draw_with_subpoints(motors, sensors, points, 10.0)
+if __name__ == "__main__":
+    motors = MoveMotors((1,0))
+    sensors = Sensors()
+    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
+    draw_with_subpoints(motors, sensors, points, 10.0)

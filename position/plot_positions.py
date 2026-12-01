@@ -1,5 +1,4 @@
 from matplotlib import pyplot as plt
-import numpy as np
 from calculate_position import *
 
 def visualize_movement(dist):
@@ -36,11 +35,5 @@ def visualize_movement(dist):
     plt.show()
 
 
-def simulate_sensors(pos):
-    """
-    estimate sensor readings at a given position
-    """
-
-
 if __name__ == "__main__":
-    visualize_movement(10.0)
+    visualize_movement(50.0)
