@@ -25,11 +25,10 @@ def points_from_path(path, density, scale, offset):
         return
 
     for distance in range(step):
-        yield get_point_at(
-            path, distance / last_step, scale, offset)
+        yield get_point_at(path, distance / last_step, scale, offset)
 
 
-def points_from_doc(doc, density=5, scale=1, offset=0):
+def points_from_doc(doc, density=3, scale=0.5, offset=0):
     offset = offset[0] + offset[1] * 1j
     strokes = []
     for element in doc.getElementsByTagName("path"):
@@ -48,10 +47,10 @@ def points_from_doc(doc, density=5, scale=1, offset=0):
     return strokes
 
 
-string = Path(r"c:/Users/maria/Downloads/Toddler-Bot-PIE/scanning/add-circle-svgrepo-com.svg").read_text(encoding="utf-8")
+string = Path(r"C:/Users/maria\Downloads/add-circle-svgrepo-com.svg").read_text(encoding="utf-8")
 
 doc = minidom.parseString(string)
-points = points_from_doc(doc, density=1, scale=5, offset=(0, 5))
+points = points_from_doc(doc, density=1, scale=0.5, offset=(0, 5))
 doc.unlink()
 
 def order_of_points(points):
@@ -63,7 +62,7 @@ def main():
     screen.fill((255, 255, 255))
 
     doc = minidom.parseString(string)
-    strokes = points_from_doc(doc, density=5, scale=5, offset=(0, 5))
+    strokes = points_from_doc(doc, density=1, scale=0.5, offset=(0, 5))
     doc.unlink()
 
     for i, stroke in enumerate(strokes):
