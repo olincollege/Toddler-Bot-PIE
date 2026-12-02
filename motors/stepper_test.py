@@ -47,14 +47,16 @@ class MoveMotors:
                         
 
     def move(self, dist):
-        pause = (self.min_pause, self.min_pause)
-        if dist[0] < dist[1]:
-            pause[0] = self.min_pause * dist[1]/dist[0]
-        elif dist[0] > dist[1]:
-            pause[1] = self.min_pause * dist[0]/dist[1]
+        pause = [self.min_pause, self.min_pause]
+        if abs(dist[0]) < abs(dist[1]):
+            pause[0] = abs(self.min_pause * dist[1]/dist[0])
+        elif abs(dist[0]) > abs(dist[1]):
+            pause[1] = abs(self.min_pause * dist[0]/dist[1])
         t1 = threading.Thread(target=self.motor_0_Thread, args=(dist, pause))
         t2 = threading.Thread(target=self.motor_1_Thread, args=(dist, pause))
 
+        print(dist, pause)
+        
         t1.start()
         t2.start()
 

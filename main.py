@@ -24,14 +24,14 @@ def write_short_strokes(length, motors):
         dist = calculate_position_difference(current_lengths, next_lengths)
         diff = split_lengths_list(dist, length)
         for d in diff:
-            print(f"left: {d[0]}, right: {d[1]}")
+            #print(f"left: {d[0]}, right: {d[1]}")
             motors.move(d)
         current_lengths = next_lengths
 
     return_dist = calculate_position_difference(current_lengths, (1035.0, 995.0))
     return_diff = split_lengths_list(return_dist, length)
     for d in return_diff:
-        print(f"left: {d[0]}, right: {d[1]}")
+        #print(f"left: {d[0]}, right: {d[1]}")
         motors.move(d)
 
 
@@ -42,7 +42,7 @@ def draw_with_subpoints(motors, sensors, points, dist):
     theta_l, theta_r = sensors.Encoders() #encoder readings
     phi = 0#sensors.IMU() #IMU reading
     initial_pos, _ = calculate_current_position(theta_l, theta_r, phi)
-    print(f'left: {theta_l}, right: {theta_r}, pos: {initial_pos}')
+    #print(f'left: {theta_l}, right: {theta_r}, pos: {initial_pos}')
     points.append((*initial_pos, 0))
 
     for point in points:
@@ -50,7 +50,7 @@ def draw_with_subpoints(motors, sensors, points, dist):
         coords = point[:-1]
         down = point[2]
         
-        print(f'moving to point {coords}')
+        #print(f'moving to point {coords}')
         
         theta_l, theta_r = sensors.Encoders() #encoder readings
         phi = 0#sensors.IMU() #IMU reading
