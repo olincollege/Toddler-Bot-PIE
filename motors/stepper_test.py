@@ -31,15 +31,15 @@ class MoveMotors:
         if motor_side == (1, 0):
             self.gpio_pins_0 = [12, 16, 20, 21]
             self.gpio_pins_1 = [6, 13, 19, 26]
-            self.motor_0_dir = -1
-            self.motor_1_dir = 1
+            self.motor_0_dir = 1
+            self.motor_1_dir = -1
             self.motor_0_muplr = 50/(pi*9.87)
             self.motor_1_muplr = 50/(pi*9.71)
         elif motor_side == (0, 1):
             self.gpio_pins_0 = [6, 13, 19, 26]
             self.gpio_pins_1 = [12, 16, 20, 21]
-            self.motor_0_dir = 1
-            self.motor_1_dir = -1
+            self.motor_0_dir = -1
+            self.motor_1_dir = 1
             self.motor_0_muplr = 50/(pi*9.71)
             self.motor_1_muplr = 50/(pi*9.87)
                         

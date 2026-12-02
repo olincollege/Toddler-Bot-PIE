@@ -42,12 +42,15 @@ def draw_with_subpoints(motors, sensors, points, dist):
     theta_l, theta_r = sensors.Encoders() #encoder readings
     phi = 0#sensors.IMU() #IMU reading
     initial_pos, _ = calculate_current_position(theta_l, theta_r, phi)
+    print(f'left: {theta_l}, right: {theta_r}, pos: {initial_pos}')
     points.append((*initial_pos, 0))
 
     for point in points:
         # break down point into coordinates and whether the marker should be down
         coords = point[:-1]
         down = point[2]
+        
+        print(f'moving to point {coords}')
         
         theta_l, theta_r = sensors.Encoders() #encoder readings
         phi = 0#sensors.IMU() #IMU reading
@@ -71,4 +74,4 @@ if __name__ == "__main__":
     motors = MoveMotors((1,0))
     sensors = Sensors()
     points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-    draw_with_subpoints(motors, sensors, points, 10.0)
+    draw_with_subpoints(motors, sensors, points, 5.0)

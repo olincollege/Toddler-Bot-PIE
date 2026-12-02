@@ -6,8 +6,7 @@ Requires CircuitPython and Adafruit LSM6DS module.
 """
 from smbus2 import SMBus
 import time
-from numpy import arctan2
-from numpy import pi
+from numpy import zeros, arctan2, pi
 import time
 import board
 from adafruit_lsm6ds.lsm6dso32 import LSM6DSO32
@@ -28,7 +27,10 @@ class Sensors:
         return tilt
     
     def Encoders(self):
-        block = self.i2c_bus.read_i2c_block_data(self.ESP32_addr, 0, 4)
-        block = self.i2c_bus.read_i2c_block_data(self.ESP32_addr, 0, 4)
-        angle_1, angle_2 = (block[0]*255 + block[1] - 2400)*(2*pi)/2400, (block[2]*255 + block[3] - 2400)*(2*pi)/2400
-        return pi/2 - angle_1, pi/2 - angle_2
+        angle_1 = zeros(100)
+        angle_2 = zeros(100)
+        for i in range(100):
+            block = self.i2c_bus.read_i2c_block_data(self.ESP32_addr, 0, 4)
+            angle_1[i] = (block[0]*255 + block[1] - 2400)
+            angle_2[i] = (block[2]*255 + block[3] - 2400)
+        return pi/2 - (angle_1.mean()*2*pi/2400), pi/2 - (angle_2.mean()*2*pi/2400)
