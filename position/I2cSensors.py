@@ -13,6 +13,9 @@ from adafruit_lsm6ds.lsm6dso32 import LSM6DSO32
 
 class Sensors:
     def __init__(self):
+        global  angle_1_list, angle_2_list
+        angle_1_list = [0 for i in range(0, 50)]
+        angle_2_list = [0 for i in range(0, 50)]
         i2c = board.I2C()  # uses board.SCL and board.SDA
         self.i2c_bus = SMBus(1)
         self.ESP32_addr = 8
@@ -26,11 +29,18 @@ class Sensors:
         tilt /= 100.0
         return tilt
     
-    def Encoders(self):
-        angle_1 = zeros(100)
-        angle_2 = zeros(100)
-        for i in range(100):
+    def Encoder_thread(self):
+        global  angle_1_list, angle_2_list
+        while True:
             block = self.i2c_bus.read_i2c_block_data(self.ESP32_addr, 0, 4)
-            angle_1[i] = (block[0]*255 + block[1] - 2400)
-            angle_2[i] = (block[2]*255 + block[3] - 2400)
-        return pi/2 - (angle_1.mean()*2*pi/2400), pi/2 - (angle_2.mean()*2*pi/2400)
+            angle_1_list.append(pi/2 - (block[0]*255 + block[1] - 2400)*2*pi)
+            angle_2_list.append(pi/2 - (block[2]*255 + block[3] - 2400)*2*pi)
+            angle_1_list.pop(0)
+            angle_2_list.pop(0)
+            time.sleep(0.005)
+
+    def Encoders(self):
+        global  angle_1_list, angle_2_list
+        angle_1 = sum(angle_1_list) / len(angle_1_list)
+        angle_2 = sum(angle_1_list) / len(angle_1_list)
+        return angle_1, angle_2
