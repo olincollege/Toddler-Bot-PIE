@@ -45,6 +45,11 @@ def calculate_current_position(theta_l, theta_r, phi):
     x = x_l + cos(phi + winch_to_marker_angle)*winch_to_marker_dist
     y = y_l - sin(phi + winch_to_marker_angle)*winch_to_marker_dist
 
+    if x < 0 or x > x_end:
+        raise RuntimeError(f"Calculated impossible x coordinate at ({x}, {y})")
+    if y > 0 or y < -2000:
+        raise RuntimeError(f"Calculated impossible y coordinate at ({x}, {y})")
+
     return (x, y), tuple(s.transpose().tolist()[0])
 
 
