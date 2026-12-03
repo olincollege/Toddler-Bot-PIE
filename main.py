@@ -47,24 +47,32 @@ def draw_with_subpoints(motors, sensors, points, dist):
     for point in points:
         # break down point into coordinates and whether the marker should be down
         coords = point[:-1]
-        down = point[2]
+        marker = point[2]
         
         theta_l, theta_r = sensors.Encoders() #encoder readings
         phi = 0#sensors.IMU() #IMU reading
         current_pos, _ = calculate_current_position(theta_l, theta_r, phi)
         subpoints = space_points_linearly(current_pos, coords, dist)
-        #if down:
-            # push marker against board
-        #else:
-            # pull marker back
 
-        for subpoint in subpoints:
-            theta_l, theta_r = sensors.Encoders() #encoder readings
-            phi = 0#sensors.IMU() #IMU reading
-            current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
-            next_lengths = calculate_next_position(*subpoint, phi)
-            diff_lengths = calculate_position_difference(current_lengths, next_lengths)
-            motors.move(diff_lengths) # Move motors by length difference
+        draw_line(motors, sensors, subpoints, dist, marker)
+
+
+def draw_line(motors, sensors, subpoints, dist, marker):
+    #if marker == 0:
+        # move marker out
+    #else:
+        # switch marker (if necessary)
+    for i in range(len(subpoints)):
+        theta_l, theta_r = sensors.Encoders() #encoder readings
+        phi = 0#sensors.IMU() #IMU reading
+        current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
+        if sqrt((current_pos[0]-subpoints[i-1][0])**2 + (current_pos[1] - subpoints[i-1][1])**2) > 2*dist:
+            subsubpoints = space_points_linearly(current_pos, subpoints[i-1], dist)
+            draw_line(motors, sensors, subsubpoints, dist, 0)
+            # push marker back out
+        next_lengths = calculate_next_position(*subpoints[i], phi)
+        diff_lengths = calculate_position_difference(current_lengths, next_lengths)
+        motors.move(diff_lengths) # Move motors by length difference
 
 
 if __name__ == "__main__":
