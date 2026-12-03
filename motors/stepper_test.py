@@ -17,6 +17,7 @@ Wire push button: VCC - PB Pin 1, GPIO 17 - PB Pin 2.
 
 import sys
 import time
+import threading
 from RpiMotorLib import RpiMotorLib
 from numpy import pi
 
@@ -28,27 +29,44 @@ mymotortest = RpiMotorLib.BYJMotor("MyMotorOne", "Nema")
 class MoveMotors:
     def __init__(self, motor_side):
         self.motor = RpiMotorLib.BYJMotor("Motor", "Nema")
+        self.min_pause = 0.01
         if motor_side == (1, 0):
             self.gpio_pins_0 = [12, 16, 20, 21]
             self.gpio_pins_1 = [6, 13, 19, 26]
-            self.motor_0_dir = -1
-            self.motor_1_dir = 1
+            self.motor_0_dir = 1
+            self.motor_1_dir = -1
             self.motor_0_muplr = 50/(pi*9.87)
             self.motor_1_muplr = 50/(pi*9.71)
         elif motor_side == (0, 1):
             self.gpio_pins_0 = [6, 13, 19, 26]
             self.gpio_pins_1 = [12, 16, 20, 21]
-            self.motor_0_dir = 1
-            self.motor_1_dir = -1
+            self.motor_0_dir = -1
+            self.motor_1_dir = 1
             self.motor_0_muplr = 50/(pi*9.71)
             self.motor_1_muplr = 50/(pi*9.87)
                         
 
     def move(self, dist):
-        self.motor.motor_run(self.gpio_pins_0,.01, round(abs(dist[0] * self.motor_0_muplr)), self.motor_0_dir*dist[0]>0, False,"full", 0)
-        self.motor.motor_run(self.gpio_pins_1,.01, round(abs(dist[1] * self.motor_1_muplr)), self.motor_1_dir*dist[1]>0, False,"full", 0)
+        pause = [self.min_pause, self.min_pause]
+        if abs(dist[0]) < abs(dist[1]):
+            pause[0] = abs(self.min_pause * dist[1]/dist[0])
+        elif abs(dist[0]) > abs(dist[1]):
+            pause[1] = abs(self.min_pause * dist[0]/dist[1])
+        t1 = threading.Thread(target=self.motor_0_Thread, args=(dist, pause))
+        t2 = threading.Thread(target=self.motor_1_Thread, args=(dist, pause))
 
+        print(dist, pause)
+        
+        t1.start()
+        t2.start()
 
-#move = move_motors((1, 0))
+        t1.join()
+        t2.join()
 
-#move.move((-75, -75))
+    
+    def motor_0_Thread(self, dist, pause):
+        self.motor.motor_run(self.gpio_pins_0, pause[0], round(abs(dist[0] * self.motor_0_muplr)), self.motor_0_dir*dist[0]>0, False,"full", 0)
+
+    def motor_1_Thread(self, dist, pause):
+        self.motor.motor_run(self.gpio_pins_1, pause[1], round(abs(dist[1] * self.motor_1_muplr)), self.motor_1_dir*dist[1]>0, False,"full", 0)
+
