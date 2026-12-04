@@ -47,7 +47,7 @@ def calculate_current_position(theta_l, theta_r, phi):
 
     if x < 0 or x > x_end:
         raise RuntimeError(f"Calculated impossible x coordinate at ({x}, {y})")
-    if y > 0 or y < -2000:
+    if y > -300 or y < -2000:
         raise RuntimeError(f"Calculated impossible y coordinate at ({x}, {y})")
 
     return (x, y), tuple(s.transpose().tolist()[0])
