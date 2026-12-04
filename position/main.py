@@ -13,6 +13,7 @@ sens = Sensors() # initalize the class or i get errors there is probably a bette
 encoders = sens.Encoders()
 while True:
     #print(imu())
+    encoders = sens.Encoders()
     print(encoders)
     time.sleep(0.1)
 

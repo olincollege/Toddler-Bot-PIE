@@ -1,6 +1,7 @@
 from position.calculate_position import *
 from motors.stepper_test import MoveMotors
 from position.I2cSensors import Sensors
+import time
 
 # scan SVG for image
 
@@ -81,5 +82,6 @@ def draw_line(motors, sensors, subpoints, dist, marker):
 if __name__ == "__main__":
     motors = MoveMotors((1,0))
     sensors = Sensors()
+    time.sleep(3)
     points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
     draw_with_subpoints(motors, sensors, points, 5.0)
