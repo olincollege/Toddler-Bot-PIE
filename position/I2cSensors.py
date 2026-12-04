@@ -10,6 +10,7 @@ from numpy import zeros, arctan2, pi
 import time
 import board
 from adafruit_lsm6ds.lsm6dso32 import LSM6DSO32
+import threading
 
 class Sensors:
     def __init__(self):
@@ -20,6 +21,8 @@ class Sensors:
         self.i2c_bus = SMBus(1)
         self.ESP32_addr = 8
         #self.imu = LSM6DSO32(i2c)
+        encoder_thread = threading.Thread(target=self.Encoder_thread, daemon=True)
+        encoder_thread.start()
 
     def IMU(self):
         accel_x, accel_y, _ = self.imu.acceleration
@@ -31,10 +34,11 @@ class Sensors:
     
     def Encoder_thread(self):
         global  angle_1_list, angle_2_list
+        print("bye")
         while True:
             block = self.i2c_bus.read_i2c_block_data(self.ESP32_addr, 0, 4)
-            angle_1_list.append(pi/2 - (block[0]*255 + block[1] - 2400)*2*pi)
-            angle_2_list.append(pi/2 - (block[2]*255 + block[3] - 2400)*2*pi)
+            angle_1_list.append(pi/2 - (block[0]*255 + block[1] - 2400)/2400 *2*pi)
+            angle_2_list.append(pi/2 - (block[2]*255 + block[3] - 2400)/2400 *2*pi)
             angle_1_list.pop(0)
             angle_2_list.pop(0)
             time.sleep(0.005)
@@ -43,4 +47,5 @@ class Sensors:
         global  angle_1_list, angle_2_list
         angle_1 = sum(angle_1_list) / len(angle_1_list)
         angle_2 = sum(angle_1_list) / len(angle_1_list)
+        #print(angle_1_list, angle_2_list)
         return angle_1, angle_2
