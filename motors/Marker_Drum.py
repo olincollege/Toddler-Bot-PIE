@@ -3,10 +3,7 @@ Code for controlling marker drum with servo, switching between markers in the dr
 with a continuous servo, and moving markers to/away from the board with a regular servo.
 """
 
-import board
-import digitalio
-import pwmio
-from adafruit_motor import servo
+import RPi.GPIO as GPIO
 
 # 0 is out, 90 is in
 
@@ -18,7 +15,14 @@ class MarkerDrum:
         """
         Connect to and initialize servos
         """
-        # connect to PWM pins
+        # set up limit switch
+        switch_pin = 16 # change from 16 to pin
+        GPIO.setmode(GPIO.BCM)
+        GPIO.setup(switch_pin)
+        self.switch_state = GPIO.input(switch_pin)
+        GPIO.add_event_detect(switch_pin, GPIO.BOTH, callback=self.switch_callback, bouncetime=200)
+
+        # connect to pwm pins
         drum_pwm = pwmio.PWMOut(board.A2, frequency=50) # current pin set to A2, change
         io_pwm = pwmio.PWMOut(board.A3, duty_cycle=2**15, frequency=50) # pin set to A3, change
 
@@ -77,3 +81,11 @@ class MarkerDrum:
         # push marker back out and update position
         self.out = True
         self.current_marker = marker
+
+
+    def switch_callback(self, channel):
+        self.switch_state = GPIO.input(16) # CHANGE 16!!!
+
+
+if __name__ == "__main__":
+    drum = MarkerDrum()
