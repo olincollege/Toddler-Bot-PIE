@@ -4,6 +4,7 @@ with a continuous servo, and moving markers to/away from the board with a regula
 """
 
 import RPi.GPIO as GPIO
+from gpiozero import Servo, AngularServo
 
 # 0 is out, 90 is in
 
@@ -15,25 +16,25 @@ class MarkerDrum:
         """
         Connect to and initialize servos
         """
+        # label pins
+        switch_pin = 16
+        drum_pin = 17
+        io_pin = 18
+
         # set up limit switch
-        switch_pin = 16 # change from 16 to pin
         GPIO.setmode(GPIO.BCM)
         GPIO.setup(switch_pin)
-        self.switch_state = GPIO.input(switch_pin)
         GPIO.add_event_detect(switch_pin, GPIO.BOTH, callback=self.switch_callback, bouncetime=200)
+        self.switch_state = GPIO.input(switch_pin)
+        self.prev_switch_state = GPIO.input(switch_pin)
 
-        # connect to pwm pins
-        drum_pwm = pwmio.PWMOut(board.A2, frequency=50) # current pin set to A2, change
-        io_pwm = pwmio.PWMOut(board.A3, duty_cycle=2**15, frequency=50) # pin set to A3, change
-
-        # initialize variables for servos and limit switch
-        self.drum_servo = servo.ContinuousServo(drum_pwm)
-        self.io_servo = servo.Servo(io_pwm)
-        self.limit_switch = digitalio.DigitalInOut(board.A4) # pin set to A4, change
+        # set up servos
+        self.io_servo = AngularServo(io_pin)
+        self.drum_servo = Servo(drum_pin)
 
         # set pull marker back and stop any drum movement
-        self.drum_servo.throttle = 0.0
         self.io_servo.angle = 90
+        self.drum_servo.value = 0.0
 
         # initialize position variables
         self.current_marker = 1
@@ -69,14 +70,12 @@ class MarkerDrum:
 
         # rotate until reaching requested marker
         pos = 0
-        self.drum_servo.throttle = 0.2 # 20% speed, CHANGE FOR DEBUGGING
+        self.drum_servo.value = 0.2 # 20% speed, CHANGE FOR DEBUGGING
         while pos < marker_diff:
-            limit_switch_reading = 0.0
-            for _ in range(100):
-                limit_switch_reading += self.limit_switch.value
-            if limit_switch_reading > 50.0:
+            if self.switch_state != self.prev_switch_state and self.switch_state == GPIO.LOW:
                 pos += 1
-        self.drum_servo.throttle = 0.0
+                self.prev_switch_state = self.switch_state
+        self.drum_servo.value = 0.0
 
         # push marker back out and update position
         self.out = True
@@ -85,6 +84,10 @@ class MarkerDrum:
 
     def switch_callback(self, channel):
         self.switch_state = GPIO.input(16) # CHANGE 16!!!
+
+
+    def cleanup(self):
+        GPIO.cleanup()
 
 
 if __name__ == "__main__":
