@@ -55,7 +55,7 @@ class MoveMotors:
         t1 = threading.Thread(target=self.motor_0_Thread, args=(dist, pause))
         t2 = threading.Thread(target=self.motor_1_Thread, args=(dist, pause))
 
-        print(dist, pause)
+        #print(dist, pause)
         
         t1.start()
         t2.start()
