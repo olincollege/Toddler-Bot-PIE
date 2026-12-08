@@ -24,10 +24,10 @@ def calculate_current_position(theta_l, theta_r, phi):
 
     """
     # define constants
-    w_l = 94.43288  # mm
-    w_r = 69.14871 # mm
+    w_l = 78.74 #94.43288  # mm
+    w_r = 78.74 #69.14871 # mm
     w = w_l + w_r
-    h = 17.53641  # mm
+    h = 40.64 #17.53641  # mm
     x_end = 1829  # mm
     winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
     winch_to_marker_angle_l = arctan2(h, w_l)
@@ -71,9 +71,9 @@ def calculate_next_position(x, y, phi):
     """
 
     # define constants
-    w_l = 94.43288  # mm
-    w_r = 69.14871 # mm
-    h = 17.53641  # mm
+    w_l = 78.74 #94.43288  # mm
+    w_r = 78.74 #69.14871 # mm
+    h = 40.64 #17.53641  # mm
     x_end = 1829  # mm
     winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
     winch_to_marker_angle_l = arctan2(h, w_l)
@@ -97,10 +97,9 @@ def calculate_position_from_lengths(s_l, s_r):
     Estimates position based on string lengths
     """
     # define constant parameters
-    w_l = 94.43288  # mm
-    w_r = 69.14871 # mm
-    w = w_l + w_r
-    h = 17.53641  # mm
+    w_l = 78.74 #94.43288  # mm
+    w_r = 78.74 #69.14871 # mm
+    h = 40.64 #17.53641  # mm
     x_end = 1829  # mm
     winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
     winch_to_marker_dist_r = sqrt(h**2 + w_r**2)
