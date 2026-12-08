@@ -157,9 +157,9 @@ def space_points_linearly(start, end, spacing=10.0):
     diffs = (spacing*cos(angle), spacing*sin(angle))
     steps = max(int(total_dist // spacing) - 2, 0)
 
-    points = [(start[0] + diffs[0], start[1] + diffs[1])]
+    points = [(start[0], start[1]), (start[0] + diffs[0], start[1] + diffs[1])]
     for i in range(steps):
-        points.append((points[i][0] + diffs[0], points[i][1] + diffs[1]))
+        points.append((points[i+1][0] + diffs[0], points[i+1][1] + diffs[1]))
 
     points.append(end)
 
