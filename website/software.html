@@ -12,9 +12,34 @@
         <h1>Software Design</h1>
 
         <h2>Image Processing</h2>
-        <p class="description">Maria's section</p>
+        <p class="description">In order for the Toddler Bot to draw an image, we first need to convert the image into a set of points that the bot can move between. We decided to use SVG files because, instead of storing an image as a set of pixels, they store the image as a set of mathematical paths. This allows us to directly extract the lines and curves that we want the bot to draw.</p>
 
+        <h3>Path Discretization</h3>
+        <p>[Figure showing a curve broken up into individual points]</p>
+        <p class= "description"> Since the paths in an SVG are continous, we need to break them up into individual points. However, we want more points along a longer path than along a shorter path. Thus, we use the length of each path segment and a specified denisty of points to calculate how many points we need.</p>
 
+        <p>\[N =\max(2,\floor L\rho \rfloor) \]</p>
+
+        <p class="description"> Where \(L\) is the length of the path segment and \(\rho) is the density of points. We can then evaluate the path \(N\) different parameter values between 0 and 1 to determine the coordinates of each point.</p>
+        <p>\[ t_i = \frac{i}{N-1} \]</p>
+        <p class="description">By increasing the density, we can generate points that are closer together. This is particularly useful for our movement calculations, since we assume that the tilt angle of the bot does not change significantly between consecutive points.</p>
+
+        <h3>Scaling and Positioning</h3>
+        <p class="description">We also want to be able to change the size of the image and where it is drawn on the whiteboard without having to modify the original SVG. To do this, we apply an offset and a scaling factor to each of the points we generate.</p>
+        
+        <p>\[ x' = s(x + o_x) \]</p>
+        <p>\[ y' = s(y + o_y) \]</p>
+
+        <p class="description">Where \(s\) is the scaling factor and \(o_x\) and \(o_y\) are the horizontal and vertical offsets.</p>
+        <h3>Stroke Segments</h3>
+        <p>[figure shoing individual strokes of an image]<p>
+        <p class="description">When drawing an image, there are often times when we need to lift the marker and move it to another position before continueing to draw. If we stored all of the points in a single list, we would not know when the marker needs to be lifted.</p>
+        <p class="description">SVG files contain Move commands, which indicate when to move to a new position drawing. We use these commands to separate the points into different lists, where each list represents a continuous stroke. This allows us to distinguish between the movements where the bot should be drawing and the movements where it should just be repositioning itself.</p>
+        
+        <h3>IDK IF WE WANNA KEEP THIS BUT Visualization and Testing</h3>
+        <p>[Screenshot of Pygame working]</p>
+        <p class="description">In order to test whether we were correctly extracting the points from the SVG, we used Pygame to plot the generated coordinates. We assigned a different color to each stroke so that we could see both whether we were correctly recreating the original image and whether we were correctly separating the points into individual strokes.</p>
+        
         <h2>Movement</h2>
         
         <p>[Figure showing robot on whiteboard, with variable names]</p>
