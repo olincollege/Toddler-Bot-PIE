@@ -6,8 +6,6 @@ and how to get from one position to the next.
 from math import sqrt, sin, cos
 from numpy import array, arctan2
 from numpy.linalg import lstsq
-from scipy.constants import g as g_m
-from sympy import Symbol, diff, nsolve, sin as symsin, cos as symcos
 
 
 def calculate_current_position(theta_l, theta_r, phi):
@@ -26,11 +24,13 @@ def calculate_current_position(theta_l, theta_r, phi):
 
     """
     # define constants
-    w = 157.48  # mm
-    h = 40.64  # mm
+    w_l = 78.74 #94.43288  # mm
+    w_r = 78.74 #69.14871 # mm
+    w = w_l + w_r
+    h = 40.64 #17.53641  # mm
     x_end = 1829  # mm
-    winch_to_marker_dist = sqrt(h^2 + w^2/4)
-    winch_to_marker_angle = arctan2(h, w/2)
+    winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
+    winch_to_marker_angle_l = arctan2(h, w_l)
 
     # calculate string lengths
     A = array([[-sin(theta_l), sin(theta_r)],
@@ -44,8 +44,13 @@ def calculate_current_position(theta_l, theta_r, phi):
     y_l = -s[0][0]*sin(theta_l)
 
     # calculate marker position
-    x = x_l + cos(phi + winch_to_marker_angle)*winch_to_marker_dist
-    y = y_l - sin(phi + winch_to_marker_angle)*winch_to_marker_dist
+    x = x_l + cos(phi + winch_to_marker_angle_l)*winch_to_marker_dist_l
+    y = y_l - sin(phi + winch_to_marker_angle_l)*winch_to_marker_dist_l
+
+    if x < 0 or x > x_end:
+        raise RuntimeError(f"Calculated impossible x coordinate at ({x}, {y})")
+    if y > -300 or y < -2000:
+        raise RuntimeError(f"Calculated impossible y coordinate at ({x}, {y})")
 
     return (x, y), tuple(s.transpose().tolist()[0])
 
@@ -66,17 +71,20 @@ def calculate_next_position(x, y, phi):
     """
 
     # define constants
-    w = 157.48  # mm
-    h = 40.64  # mm
+    w_l = 78.74 #94.43288  # mm
+    w_r = 78.74 #69.14871 # mm
+    h = 40.64 #17.53641  # mm
     x_end = 1829  # mm
-    winch_to_marker_dist = sqrt(h**2 + w**2/4)  # mm
-    winch_to_marker_angle = arctan2(h, w/2)  # rads
+    winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
+    winch_to_marker_angle_l = arctan2(h, w_l)
+    winch_to_marker_dist_r = sqrt(h**2 + w_r**2)
+    winch_to_marker_angle_r = arctan2(h, w_r)
 
     # define winch coordinates
-    x_l = x - cos(winch_to_marker_angle + phi)*winch_to_marker_dist
-    y_l = y + sin(winch_to_marker_angle + phi)*winch_to_marker_dist
-    x_r = x + cos(winch_to_marker_angle - phi)*winch_to_marker_dist
-    y_r = y + sin(winch_to_marker_angle - phi)*winch_to_marker_dist
+    x_l = x - cos(winch_to_marker_angle_l + phi)*winch_to_marker_dist_l
+    y_l = y + sin(winch_to_marker_angle_l + phi)*winch_to_marker_dist_l
+    x_r = x + cos(winch_to_marker_angle_r - phi)*winch_to_marker_dist_r
+    y_r = y + sin(winch_to_marker_angle_r - phi)*winch_to_marker_dist_r
 
     # calculate and return string lengths
     s_l = sqrt(x_l**2 + y_l**2)
@@ -89,13 +97,15 @@ def calculate_position_from_lengths(s_l, s_r):
     Estimates position based on string lengths
     """
     # define constant parameters
-    w = 157.48  # mm
-    h = 40.64  # mm
+    w_l = 78.74 #94.43288  # mm
+    w_r = 78.74 #69.14871 # mm
+    h = 40.64 #17.53641  # mm
     x_end = 1829  # mm
-    winch_to_marker_dist = sqrt(h**2 + w**2/4)
+    winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
+    winch_to_marker_dist_r = sqrt(h**2 + w_r**2)
 
     # use side lengths to find sine and cosine
-    sides = (s_l+winch_to_marker_dist, s_r+winch_to_marker_dist, x_end)
+    sides = (s_l+winch_to_marker_dist_l, s_r+winch_to_marker_dist_r, x_end)
 
     # find left anchor angle
     cos_theta1 = (sides[0]**2 + sides[2]**2 - sides[1]**2) / (2*sides[0]*sides[2])
@@ -147,9 +157,9 @@ def space_points_linearly(start, end, spacing=10.0):
     diffs = (spacing*cos(angle), spacing*sin(angle))
     steps = max(int(total_dist // spacing) - 2, 0)
 
-    points = [(start[0] + diffs[0], start[1] + diffs[1])]
+    points = [(start[0], start[1]), (start[0] + diffs[0], start[1] + diffs[1])]
     for i in range(steps):
-        points.append((points[i][0] + diffs[0], points[i][1] + diffs[1]))
+        points.append((points[i+1][0] + diffs[0], points[i+1][1] + diffs[1]))
 
     points.append(end)
 

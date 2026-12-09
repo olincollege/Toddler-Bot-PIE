@@ -1,21 +1,9 @@
-from numpy import array
 from position.calculate_position import *
-from matplotlib import pyplot as plt
 from motors.stepper_test import MoveMotors
+from position.I2cSensors import Sensors
+import time
 
 # scan SVG for image
-
-# for point in points:
-    # get tilt angle from IMU
-    # get string angles from encoders
-    # calculate current position from sensor data
-    # calculate next position from points
-    # if pen-down coord is 1: (can change later for multi-color)
-        # put pen down
-    # else
-        # put pen up
-    # use motors to move both strings (async?)
-    # stop motors
 
 
 def write_long_strokes():
@@ -37,40 +25,71 @@ def write_short_strokes(length, motors):
         dist = calculate_position_difference(current_lengths, next_lengths)
         diff = split_lengths_list(dist, length)
         for d in diff:
-            print(f"left: {d[0]}, right: {d[1]}")
+            #print(f"left: {d[0]}, right: {d[1]}")
             motors.move(d)
         current_lengths = next_lengths
 
     return_dist = calculate_position_difference(current_lengths, (1035.0, 995.0))
     return_diff = split_lengths_list(return_dist, length)
     for d in return_diff:
-        print(f"left: {d[0]}, right: {d[1]}")
+        #print(f"left: {d[0]}, right: {d[1]}")
         motors.move(d)
 
 
-def draw_with_subpoints(motors, points, dist):
+def draw_with_subpoints(motors, sensors, points, dist):
     """
     draw by linearly spacing points
     """
+    theta_l, theta_r = sensors.Encoders() #encoder readings
+    phi = 0#sensors.IMU() #IMU reading
+    initial_pos, _ = calculate_current_position(theta_l, theta_r, phi)
+    #print(f'left: {theta_l}, right: {theta_r}, pos: {initial_pos}')
+    points.append((*initial_pos, 0))
+
     for point in points:
-        theta_l = 0 #left encoder reading
-        theta_r = 0 #right encoder reading
-        phi = 0 #IMU reading
+        # break down point into coordinates and whether the marker should be down
+        coords = point[:-1]
+        marker = point[2]
+        
+        #print(f'moving to point {coords}')
+        
+        theta_l, theta_r = sensors.Encoders() #encoder readings
+        phi = 0#sensors.IMU() #IMU reading
         current_pos, _ = calculate_current_position(theta_l, theta_r, phi)
-        subpoints = space_points_linearly(current_pos, point)
+        subpoints = space_points_linearly(current_pos, coords, dist)
 
-        for subpoint in subpoints:
-            theta_l = 0 #left encoder reading
-            theta_r = 0 #right encoder reading
-            phi = 0 #IMU reading
+        draw_line(motors, sensors, subpoints, dist, marker)
+
+
+def draw_line(motors, sensors, subpoints, dist, marker):
+    #if marker == 0:
+        # move marker out
+    #else:
+        # switch marker (if necessary)
+    for i in range(1,len(subpoints)):
+        theta_l, theta_r = sensors.Encoders() #encoder readings
+        phi = 0#sensors.IMU() #IMU reading
+        current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
+        if sqrt((current_pos[0]-subpoints[i-1][0])**2 + (current_pos[1] - subpoints[i-1][1])**2) > 2*dist:
+            # if marker is out of position, wait and read position again
+            time.sleep(0.5)
+            theta_l, theta_r = sensors.Encoders() #encoder readings
+            phi = 0#sensors.IMU() #IMU reading
             current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
-            next_lengths = calculate_next_position(*subpoint, phi)
-            diff_lengths = calculate_position_difference(current_lengths, next_lengths)
-            # MOVE BY LENGTH DIFFERENCE
+            if sqrt((current_pos[0]-subpoints[i-1][0])**2 + (current_pos[1] - subpoints[i-1][1])**2) > 2*dist:
+                # if maker is STILL out of position, get points to go back
+                print('CORRECTING')
+                subsubpoints = space_points_linearly(current_pos, subpoints[i-1], dist)
+                draw_line(motors, sensors, subsubpoints, dist, 0)
+            # push marker back out
+        next_lengths = calculate_next_position(*subpoints[i], phi)
+        diff_lengths = calculate_position_difference(current_lengths, next_lengths)
+        motors.move(diff_lengths) # Move motors by length difference
 
 
-
-
-
-motors = MoveMotors((1,0))
-draw_with_subpoints(motors, 10.0)
+if __name__ == "__main__":
+    motors = MoveMotors((1,0))
+    sensors = Sensors()
+    time.sleep(3)
+    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
+    draw_with_subpoints(motors, sensors, points, 5.0)
