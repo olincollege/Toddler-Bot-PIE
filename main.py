@@ -66,11 +66,11 @@ def draw_line(motors, sensors, subpoints, dist, marker):
         # move marker out
     #else:
         # switch marker (if necessary)
-    for i in range(1,len(subpoints)):
+    for i in range(len(subpoints)):
         theta_l, theta_r = sensors.Encoders() #encoder readings
         phi = 0#sensors.IMU() #IMU reading
         current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
-        if sqrt((current_pos[0]-subpoints[i-1][0])**2 + (current_pos[1] - subpoints[i-1][1])**2) > 2*dist:
+        if sqrt((current_pos[0]-subpoints[i][0])**2 + (current_pos[1] - subpoints[i][1])**2) > 2*dist:
             # if marker is out of position, wait and read position again
             time.sleep(0.5)
             theta_l, theta_r = sensors.Encoders() #encoder readings
