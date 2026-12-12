@@ -1,6 +1,8 @@
 # Source - https://stackoverflow.com/a/69314205
 # Posted by Gulbu, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-11-03, License - CC BY-SA 4.0
+from pydoc import doc
+
 import pygame
 import math
 
@@ -8,8 +10,37 @@ from svg.path import parse_path, Move
 from xml.dom import minidom
 
 from pathlib import Path
-BOARD_WIDTH = 179.8
-BOARD_HEIGHT = 114.5
+BOARD_WIDTH = 1798
+BOARD_HEIGHT = 1145
+
+
+def get_path_of_robot(filename):
+    path = Path(r"C:/Users/maria/Downloads") / filename
+    string = path.read_text(encoding="utf-8")
+    
+    doc = minidom.parseString(string)
+    strokes = points_from_doc(doc, spacing=3, offset=(0, 0))
+    doc.unlink()
+
+    new_strokes = []
+    
+    for i, stroke in enumerate(strokes):
+        
+        marker = (i % 5) + 1
+        new_stroke = []
+
+        for j, (x, y) in enumerate(stroke):
+            if j == 0:
+                new_stroke.append((x, y, 0))
+
+            else:
+                new_stroke.append((x, y, marker))
+
+        new_strokes.append(new_stroke)
+        
+    return new_strokes
+
+
 
 def get_point_at(path, distance, scale, offset):
     pos = path.point(distance)
@@ -19,8 +50,8 @@ def get_point_at(path, distance, scale, offset):
 
 
 def points_from_path(path, spacing, scale, offset):
-    length_cm = path.length()*scale
-    step = max(2, math.ceil(length_cm / spacing) + 1)
+    length_mm = path.length()*scale
+    step = max(2, math.ceil(length_mm / spacing) + 1)
     last_step = step - 1
 
     for distance in range(step):
@@ -42,7 +73,7 @@ def get_scale(doc):
     x, y, width, height = map(float, svg.getAttribute("viewBox").split())
     return min(BOARD_WIDTH / width, BOARD_HEIGHT / height)
 
-def points_from_doc(doc, spacing=0.6, offset=(0, 0)):
+def points_from_doc(doc, spacing=3, offset=(0, 0)):
     scale = get_scale(doc)
     offset = offset[0] + offset[1] * 1j
     strokes = []
@@ -62,24 +93,27 @@ def points_from_doc(doc, spacing=0.6, offset=(0, 0)):
     return strokes
 
 
-string = Path(r"C:/Users/maria/Downloads/add-circle-svgrepo-com.svg").read_text(encoding="utf-8")
+if __name__ == "__main__":
+    print("hi")
+    test_strokes = get_path_of_robot("add-circle-svgrepo-com.svg")
+    print(test_strokes)
 
-doc = minidom.parseString(string)
-points = points_from_doc(doc, spacing=0.6, offset=(0, 0))
-doc.unlink()
+#doc = minidom.parseString(string)
+#points = points_from_doc(doc, spacing=0.6, offset=(0, 0))
+#doc.unlink()
 
 #def order_of_points(points):
     #pass
 
-
+'''
 def main():
     pixels_per_cm = 4
-    screen = pygame.display.set_mode([int(BOARD_WIDTH * pixels_per_cm),int(BOARD_HEIGHT * pixels_per_cm)])
+    screen = pygame.display.set_mode([int(BOARD_WIDTH * pixels_per_cm), int(BOARD_HEIGHT * pixels_per_cm)])
     
     screen.fill((255, 255, 255))
 
     doc = minidom.parseString(string)
-    strokes = points_from_doc(doc, spacing=0.6, offset=(0, 0))
+    strokes = points_from_doc(doc, spacing=3, offset=(0, 0))
     doc.unlink()
 
     for i, stroke in enumerate(strokes):
@@ -94,8 +128,8 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+'''
 
-
-pygame.init()
-main()
-pygame.quit()
+#pygame.init()
+#main()
+#pygame.quit()
