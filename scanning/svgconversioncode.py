@@ -31,10 +31,10 @@ def get_path_of_robot(filename):
 
         for j, (x, y) in enumerate(stroke):
             if j == 0:
-                new_stroke.append((x, y-BOARD_HEIGHT, 0))
+                new_stroke.append((x, -y, 0))
 
             else:
-                new_stroke.append((x, y-BOARD_HEIGHT, marker))
+                new_stroke.append((x, -y, marker))
 
         new_strokes+=new_stroke
         
@@ -96,7 +96,7 @@ def points_from_doc(doc, spacing=3, offset=(0, 0)):
 if __name__ == "__main__":
     print("hi")
     test_strokes = get_path_of_robot("add-circle-svgrepo-com.svg")
-    print(test_strokes[4])
+    print(test_strokes[])
 
 #doc = minidom.parseString(string)
 #points = points_from_doc(doc, spacing=0.6, offset=(0, 0))
