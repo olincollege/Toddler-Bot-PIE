@@ -22,7 +22,7 @@ class Sensors:
         i2c = board.I2C()  # uses board.SCL and board.SDA
         self.i2c_bus = SMBus(1)
         self.ESP32_addr = 8
-        #self.imu = LSM6DSO32(i2c)
+        self.imu = LSM6DSO32(i2c)
         encoder_thread = threading.Thread(target=self.Encoder_thread, daemon=True)
         encoder_thread.start()
 

@@ -1,6 +1,10 @@
+from scanning.svgconversioncode import get_path_of_robot
 from position.calculate_position import *
-from motors.stepper_test import MoveMotors
-from position.I2cSensors import Sensors
+#from motors.stepper_test import MoveMotors
+#from position.I2cSensors import Sensors
+from tkinter import Tk
+from tkinter.filedialog import askopenfilename
+from matplotlib import pyplot as plt
 import time
 
 # scan SVG for image
@@ -88,8 +92,23 @@ def draw_line(motors, sensors, subpoints, dist, marker):
 
 
 if __name__ == "__main__":
+    #Tk().withdraw()
+    #filename = askopenfilename()
+    
+    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
+    #points = get_path_of_robot(filename)
+    #colors = ['k.', 'r.', 'g.', 'b.', 'c.', 'y.']
+    #plt.figure()
+    #plt.plot([point[0] for point in points], [point[1]+1145 for point in points])
+    #for point in points:
+    #    plt.plot(point[0], point[1], colors[point[2]])
+    #plt.xlim((0, 1829))
+    #plt.ylim((-1000,0))
+    #plt.show()
+    
+
     motors = MoveMotors((1,0))
     sensors = Sensors()
-    time.sleep(3)
-    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-    draw_with_subpoints(motors, sensors, points, 5.0)
+    #time.sleep(3)
+    #points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
+    #draw_with_subpoints(motors, sensors, points, 5.0)
