@@ -12,10 +12,10 @@ i2c = board.I2C()  # uses board.SCL and board.SDA
 imu = LSM6DSO32(i2c)
 
 while True:
-    accel_x, accel_y, _ = imu.acceleration
+    #accel_x, accel_y, _ = imu.acceleration
     tilt = 0.0
-    for _ in range(100):
-        tilt += arctan2(-accel_y, -accel_x)
-    tilt /= 100.0
+    #for _ in range(10):
+    #    tilt += arctan2(-accel_y, -accel_x)
+    #tilt /= 10.0
     print(tilt)
-    time.sleep(0.1)
+    time.sleep(0.5)

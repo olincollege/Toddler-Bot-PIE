@@ -3,8 +3,8 @@ Code for controlling marker drum with servo, switching between markers in the dr
 with a continuous servo, and moving markers to/away from the board with a regular servo.
 """
 
-import RPi.GPIO as GPIO
-from gpiozero import Servo, AngularServo
+from gpiozero import Servo, AngularServo, Button
+import time
 
 class MarkerDrum:
     """
@@ -15,24 +15,29 @@ class MarkerDrum:
         Connect to and initialize servos
         """
         # label pins
-        self.switch_pin = 4
+        switch_pin = 4
         drum_pin = 18
         io_pin = 23
 
         # set up limit switch
-        GPIO.setmode(GPIO.BCM)
-        GPIO.setup(self.switch_pin)
-        GPIO.add_event_detect(self.switch_pin, GPIO.BOTH, callback=self.switch_callback, bouncetime=200)
-        self.switch_state = GPIO.input(self.switch_pin)
-        self.prev_switch_state = GPIO.input(self.switch_pin)
+        self.limit_switch = Button(switch_pin, pull_up=False, bounce_time=0.5)
+        self.prev_switch_state = self.limit_switch.is_pressed
+        self.switch_state = self.limit_switch.is_pressed
+        self.limit_switch.when_pressed = self.press_callback
+        self.limit_switch.when_released = self.release_callback
 
         # set up servos
         self.io_servo = AngularServo(io_pin)
         self.drum_servo = Servo(drum_pin)
 
+        # calibrate io servo
+        self.io_servo.min()
+        self.io_servo.max()
+        time.sleep(0.5)
+
         # set pull marker back and stop any drum movement
-        self.io_servo.angle = 0
-        self.drum_servo.value = 0.0
+        self.io_servo.angle = None
+        self.drum_servo.value = None
 
         # initialize position variables
         self.current_marker = 1
@@ -82,20 +87,42 @@ class MarkerDrum:
         """
         self.drum_servo.value = 0.2 # 20% speed, CHANGE FOR DEBUGGING
         while True:
-            if self.switch_state != self.prev_switch_state and self.switch_state == GPIO.LOW:
-                self.prev_switch_state = self.switch_state
+            if self.switch_state != self.prev_switch_state and not self.switch_state:
                 break
         self.drum_servo.value = 0.0
 
 
-    def switch_callback(self, channel):
-        self.switch_state = GPIO.input(self.switch_pin)
+    def press_callback(self):
+        self.prev_switch_state = self.switch_state
+        self.switch_state = True
 
-
-    def cleanup(self):
-        GPIO.cleanup()
+    def release_callback(self):
+        self.prev_switch_state = self.switch_state
+        self.switch_state = False
 
 
 if __name__ == "__main__":
     drum = MarkerDrum()
-    
+    print('hi chat')
+    while True:
+        # LIMIT SWITCH
+        print(drum.switch_state)
+        time.sleep(0.1)
+
+        # DRUM SERVO
+        #drum.io_servo.angle = 90
+        #time.sleep(0.5)
+        #drum.drum_servo.value = None
+        #time.sleep(1)
+        #drum.drum_servo.value = 0.2
+        #time.sleep(1)
+
+        # IO SERVO
+        #drum.io_servo.angle = 0
+        #time.sleep(0.5)
+        #drum.io_servo.angle = None
+        #time.sleep(1)
+        #drum.io_servo.angle = 90
+        #time.sleep(0.5)
+        #drum.io_servo.angle = None
+        #time.sleep(1)
