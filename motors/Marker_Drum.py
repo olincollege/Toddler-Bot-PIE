@@ -15,9 +15,9 @@ class MarkerDrum:
         Connect to and initialize servos
         """
         # label pins
-        self.switch_pin = 16
-        drum_pin = 17
-        io_pin = 18
+        self.switch_pin = 4
+        drum_pin = 18
+        io_pin = 23
 
         # set up limit switch
         GPIO.setmode(GPIO.BCM)
@@ -97,6 +97,5 @@ class MarkerDrum:
 
 
 if __name__ == "__main__":
-    #drum = MarkerDrum()
-    while True:
-        print()
+    drum = MarkerDrum()
+    
