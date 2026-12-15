@@ -54,12 +54,14 @@ class MarkerDrum:
 
         # if the correct marker is selected but not out, push marker out
         if marker == self.current_marker:
-            self.io_servo.angle = 90
+            self.io_servo.angle = 0
+            time.sleep(0.5)
             self.out = True
             return
 
         # pull marker back in for switching
-        self.io_servo.angle = 0
+        self.io_servo.angle = 90
+        time.sleep(0.5)
 
         # if requested position is in, stop
         if marker == 0:
@@ -76,7 +78,7 @@ class MarkerDrum:
             self.move_to_marker()
 
         # push marker back out and update position
-        self.io_servo.angle = 90
+        self.io_servo.angle = 0
         self.out = True
         self.current_marker = marker
 
@@ -86,10 +88,11 @@ class MarkerDrum:
         Rotate drum until reaching a marker
         """
         self.drum_servo.value = 0.2 # 20% speed, CHANGE FOR DEBUGGING
-        while True:
+        while self.switch_state:
             if self.switch_state != self.prev_switch_state and not self.switch_state:
                 break
-        self.drum_servo.value = 0.0
+            #time.sleep(0.01)
+        self.drum_servo.value = None
 
 
     def press_callback(self):
@@ -104,10 +107,13 @@ class MarkerDrum:
 if __name__ == "__main__":
     drum = MarkerDrum()
     print('hi chat')
-    while True:
+    drum.limit_switch.wait_for_press()
+    print('bye chat')
+    #drum.move_to_marker()
+    #while True:
         # LIMIT SWITCH
-        print(drum.switch_state)
-        time.sleep(0.1)
+        #print(drum.switch_state)
+        #time.sleep(0.01)
 
         # DRUM SERVO
         #drum.io_servo.angle = 90
