@@ -3,7 +3,8 @@ Code for controlling marker drum with servo, switching between markers in the dr
 with a continuous servo, and moving markers to/away from the board with a regular servo.
 """
 
-from gpiozero import Servo, AngularServo, Button
+from gpiozero import Servo, AngularServo
+import RPi.GPIO as GPIO
 import time
 
 class MarkerDrum:
@@ -15,16 +16,14 @@ class MarkerDrum:
         Connect to and initialize servos
         """
         # label pins
-        switch_pin = 4
+        self.switch_pin = 4
         drum_pin = 18
         io_pin = 23
 
         # set up limit switch
-        self.limit_switch = Button(switch_pin, pull_up=False, bounce_time=0.5)
-        self.prev_switch_state = self.limit_switch.is_pressed
-        self.switch_state = self.limit_switch.is_pressed
-        self.limit_switch.when_pressed = self.press_callback
-        self.limit_switch.when_released = self.release_callback
+        GPIO.setmode(GPIO.BCM)
+        GPIO.setup(self.switch_pin, GPIO.IN, pull_up_down=GPIO.PUD_DOWN) #maybe up?
+        self.switch_state = False
 
         # set up servos
         self.io_servo = AngularServo(io_pin)
@@ -107,8 +106,14 @@ class MarkerDrum:
 if __name__ == "__main__":
     drum = MarkerDrum()
     print('hi chat')
-    drum.limit_switch.wait_for_press()
-    print('bye chat')
+    while True:
+        if GPIO.input(drum.switch_pin):
+            if not drum.switch_state:
+                print("PRESSED!")
+                drum.switch_state = True
+        else:
+            drum.switch_state = False
+        time.sleep(0.1)
     #drum.move_to_marker()
     #while True:
         # LIMIT SWITCH
