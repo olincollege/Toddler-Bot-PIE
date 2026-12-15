@@ -86,11 +86,17 @@ class MarkerDrum:
         """
         Rotate drum until reaching a marker
         """
-        self.drum_servo.value = 0.2 # 20% speed, CHANGE FOR DEBUGGING
-        while self.switch_state:
-            if self.switch_state != self.prev_switch_state and not self.switch_state:
-                break
-            #time.sleep(0.01)
+        self.drum_servo.value = 0.2
+        if not GPIO.input(self.switch_pin):
+            time.sleep(1.5)
+        while True:
+            if not GPIO.input(self.switch_pin):
+                if not self.switch_state:
+                    self.switch_state = True
+                    break
+            else:
+                self.switch_state = False
+            time.sleep(0.1)
         self.drum_servo.value = None
 
 
@@ -106,15 +112,8 @@ class MarkerDrum:
 if __name__ == "__main__":
     drum = MarkerDrum()
     print('hi chat')
-    while True:
-        if GPIO.input(drum.switch_pin):
-            if not drum.switch_state:
-                print("PRESSED!")
-                drum.switch_state = True
-        else:
-            drum.switch_state = False
-        time.sleep(0.1)
-    #drum.move_to_marker()
+    # 1 for not pressed, 0 for pressed
+    drum.move_to_marker()
     #while True:
         # LIMIT SWITCH
         #print(drum.switch_state)
