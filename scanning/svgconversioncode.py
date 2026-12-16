@@ -3,7 +3,7 @@
 # Retrieved 2026-11-03, License - CC BY-SA 4.0
 from pydoc import doc
 
-import pygame
+#import pygame
 import math
 
 from svg.path import parse_path, Move
