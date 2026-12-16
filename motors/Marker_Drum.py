@@ -33,8 +33,14 @@ class MarkerDrum:
         self.io_servo.min()
         self.io_servo.max()
         time.sleep(0.5)
+        
+        # move drum to marker if it isn't already
+        #if GPIO.input(self.switch_pin):
+        #    self.switch_state = True
+        #else:
+        self.move_to_marker()
 
-        # set pull marker back and stop any drum movement
+        # pull marker back and stop any drum movement
         self.io_servo.angle = None
         self.drum_servo.value = None
 
@@ -75,6 +81,7 @@ class MarkerDrum:
         # rotate until reaching requested marker
         for _ in range(marker_diff):
             self.move_to_marker()
+            time.sleep(0.2)
 
         # push marker back out and update position
         self.io_servo.angle = 0
@@ -88,7 +95,8 @@ class MarkerDrum:
         """
         self.drum_servo.value = 0.2
         if not GPIO.input(self.switch_pin):
-            time.sleep(1.5)
+            time.sleep(0.3)
+            print('done waiting')
         while True:
             if not GPIO.input(self.switch_pin):
                 if not self.switch_state:
@@ -111,12 +119,18 @@ class MarkerDrum:
 
 if __name__ == "__main__":
     drum = MarkerDrum()
+    time.sleep(2)
     print('hi chat')
     # 1 for not pressed, 0 for pressed
-    drum.move_to_marker()
+    #drum.move_to_marker()
+    #time.sleep(1)
+    #drum.move_to_marker()
+    drum.switch_marker(2)
+    time.sleep(1)
+    drum.switch_marker(0)
     #while True:
         # LIMIT SWITCH
-        #print(drum.switch_state)
+        #print(GPIO.input(4))
         #time.sleep(0.01)
 
         # DRUM SERVO
