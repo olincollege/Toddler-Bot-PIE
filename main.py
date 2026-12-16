@@ -46,7 +46,7 @@ def draw_with_subpoints(motors, drum, sensors, points, dist):
     draw by linearly spacing points
     """
     theta_l, theta_r = sensors.Encoders() #encoder readings
-    print(theta_l, theta_r)
+    #print(theta_l, theta_r)
     phi = 0#sensors.IMU() #IMU reading
     initial_pos, _ = calculate_current_position(theta_l, theta_r, phi)
     #print(f'left: {theta_l}, right: {theta_r}, pos: {initial_pos}')
@@ -74,8 +74,9 @@ def draw_line(motors, sensors, drum, subpoints, dist, marker):
         phi = 0#sensors.IMU() #IMU reading
         current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
         if sqrt((current_pos[0]-subpoints[i][0])**2 + (current_pos[1] - subpoints[i][1])**2) > 2*dist:
+            print('correcting?')
             # if marker is out of position, wait and read position again
-            time.sleep(0.5)
+            time.sleep(3)
             theta_l, theta_r = sensors.Encoders() #encoder readings
             phi = 0#sensors.IMU() #IMU reading
             current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
@@ -83,13 +84,13 @@ def draw_line(motors, sensors, drum, subpoints, dist, marker):
                 # if maker is STILL out of position, get points to go back
                 print('CORRECTING')
                 subsubpoints = space_points_linearly(current_pos, subpoints[i-1], dist)
-                draw_line(motors, sensors, subsubpoints, dist, 0)
+                draw_line(motors, sensors, drum, subsubpoints, dist, 0)
             # push marker back out
         next_lengths = calculate_next_position(*subpoints[i], phi)
         diff_lengths = calculate_position_difference(current_lengths, next_lengths)
-        print(current_lengths)
-        print(next_lengths)
-        print(diff_lengths)
+        #print(current_lengths)
+        #print(next_lengths)
+        #print(diff_lengths)
         motors.move(diff_lengths) # Move motors by length difference
 
 
