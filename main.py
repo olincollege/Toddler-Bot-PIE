@@ -1,7 +1,8 @@
 from scanning.svgconversioncode import get_path_of_robot
 from position.calculate_position import *
-#from motors.stepper_test import MoveMotors
-#from position.I2cSensors import Sensors
+from motors.stepper_test import MoveMotors
+from position.I2cSensors import Sensors
+from motors.Marker_Drum import MarkerDrum
 from tkinter import Tk
 from tkinter.filedialog import askopenfilename
 from matplotlib import pyplot as plt
@@ -40,7 +41,7 @@ def write_short_strokes(length, motors):
         motors.move(d)
 
 
-def draw_with_subpoints(motors, sensors, points, dist):
+def draw_with_subpoints(motors, drum, sensors, points, dist):
     """
     draw by linearly spacing points
     """
@@ -62,14 +63,11 @@ def draw_with_subpoints(motors, sensors, points, dist):
         current_pos, _ = calculate_current_position(theta_l, theta_r, phi)
         subpoints = space_points_linearly(current_pos, coords, dist)
 
-        draw_line(motors, sensors, subpoints, dist, marker)
+        draw_line(motors, sensors, drum, subpoints, dist, marker)
 
 
-def draw_line(motors, sensors, subpoints, dist, marker):
-    #if marker == 0:
-        # move marker out
-    #else:
-        # switch marker (if necessary)
+def draw_line(motors, sensors, subpoints, drum, dist, marker):
+    drum.switch_marker(marker)
     for i in range(len(subpoints)):
         theta_l, theta_r = sensors.Encoders() #encoder readings
         phi = 0#sensors.IMU() #IMU reading
@@ -108,7 +106,8 @@ if __name__ == "__main__":
     
 
     motors = MoveMotors((1,0))
+    drum = MarkerDrum()
     sensors = Sensors()
     #time.sleep(3)
-    #points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-    #draw_with_subpoints(motors, sensors, points, 5.0)
+    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
+    draw_with_subpoints(motors, drum, sensors, points, 5.0)
