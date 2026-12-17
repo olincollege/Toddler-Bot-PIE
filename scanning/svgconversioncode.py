@@ -10,10 +10,10 @@ from svg.path import parse_path, Move
 from xml.dom import minidom
 
 from pathlib import Path
-UPPER_LIMIT = 350
+UPPER_LIMIT = 400
 OUTER_LIMIT = 300
 BOARD_WIDTH = 1730
-BOARD_HEIGHT = 1000 - UPPER_LIMIT
+BOARD_HEIGHT = 900 - UPPER_LIMIT
 
 
 def get_path_of_robot(filename):
@@ -21,26 +21,39 @@ def get_path_of_robot(filename):
     string = path.read_text(encoding="utf-8")
     
     doc = minidom.parseString(string)
-    strokes, width = points_from_doc(doc, spacing=100, offset=(0, 0))
+    strokes = points_from_doc(doc, spacing=100, offset=(0, 0))
     doc.unlink()
 
-    x_offset = BOARD_WIDTH/2 - width/2
+    x_range = (strokes[0][0][0], strokes[0][0][0])
+    y_range = (strokes[0][0][1], strokes[0][0][1])
 
+    for stroke in strokes:
+        for (x, y) in stroke:
+            x_range = (min(x_range[0], x), max(x_range[1], x))
+            y_range = (min(y_range[0], y), max(y_range[1], y))
+    width = x_range[1] - x_range[0]
+    height = y_range[1] - y_range[0]
+    scale = min((BOARD_WIDTH - 2*OUTER_LIMIT) / width, BOARD_HEIGHT / height)
+
+    x_offset = (BOARD_WIDTH - width*scale)/2
     new_strokes = []
     
     for i, stroke in enumerate(strokes):
-        
         marker = (i % 5) + 1
         new_stroke = []
 
         for j, (x, y) in enumerate(stroke):
+            next_x = x*scale + x_offset
+            next_y = -y*scale - UPPER_LIMIT
+            if j > 0 and (next_x - new_stroke[len(new_stroke)-1][0])**2 + (next_y - new_stroke[len(new_stroke)-1][1])**2 < 200:
+                continue
             if j == 0:
-                new_stroke.append((x + x_offset, -y - UPPER_LIMIT, 0))
+                new_stroke.append((next_x, next_y, 0))
 
             else:
-                new_stroke.append((x + x_offset, -y - UPPER_LIMIT, marker))
+                new_stroke.append((next_x, next_y, marker))
 
-        new_strokes+=new_stroke
+        new_strokes += new_stroke
         
     return new_strokes
 
@@ -76,10 +89,10 @@ def get_scale(doc):
     svg = doc.documentElement
     _, _, width, height = map(float, svg.getAttribute("viewBox").split())
     scale = min((BOARD_WIDTH - 2*OUTER_LIMIT) / width, BOARD_HEIGHT / height)
-    return scale, width*scale
+    return scale
 
-def points_from_doc(doc, spacing=3, offset=(0, 0)):
-    scale, width = get_scale(doc)
+def points_from_doc(doc, spacing=100, offset=(0, 0)):
+    scale = get_scale(doc)
     offset = offset[0] + offset[1] * 1j
     strokes = []
     for element in doc.getElementsByTagName("path"):
@@ -95,7 +108,7 @@ def points_from_doc(doc, spacing=3, offset=(0, 0)):
                 current_stroke.extend(points_from_path(segment, spacing, scale, offset))
         if current_stroke:
             strokes.append(current_stroke)
-    return strokes, width
+    return strokes
 
 
 if __name__ == "__main__":
