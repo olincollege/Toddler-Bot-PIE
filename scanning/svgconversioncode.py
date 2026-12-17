@@ -17,7 +17,7 @@ BOARD_HEIGHT = 1000 - UPPER_LIMIT
 
 
 def get_path_of_robot(filename):
-    path = Path(r"./scanning") / filename
+    path = Path(r"./scanning/svgs") / filename
     string = path.read_text(encoding="utf-8")
     
     doc = minidom.parseString(string)

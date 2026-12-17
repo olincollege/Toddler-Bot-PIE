@@ -10,9 +10,10 @@ from I2cSensors import Sensors
 
 sensors = Sensors()
 while True:
-    print(f'TILT: {sensors.IMU()}')
-    print(f'ANGLE: {[reading*180/3.14159 for reading in sensors.Encoders()]}')
     sleep(1)
+    print(f'TILT: {sensors.IMU()}')
+    l_angle, r_angle = sensors.Encoders()
+    print(f'ANGLE: {l_angle*180.0/3.14159}, {r_angle*180.0/3.14159}')
 
 """
 i2c = board.I2C()  # uses board.SCL and board.SDA

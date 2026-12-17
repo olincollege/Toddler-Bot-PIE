@@ -6,6 +6,7 @@ from motors.Marker_Drum import MarkerDrum
 #from tkinter import Tk
 #from tkinter.filedialog import askopenfilename
 #from matplotlib import pyplot as plt
+from os import listdir
 import time
 
 # scan SVG for image
@@ -75,9 +76,8 @@ def draw_with_subpoints(motors, drum, sensors, points, dist):
 
 
 def draw_line(motors, sensors, drum, subpoints, dist, marker):
-    with open('./angle_readings.txt', 'a') as f:
-       f.write('NEW POINT\n')
     drum.switch_marker(marker)
+    time.sleep(1)
     theta_l, theta_r = sensors.Encoders()
     phi = sensors.IMU()
     try:
@@ -129,13 +129,21 @@ def draw_line(motors, sensors, drum, subpoints, dist, marker):
         motors.move(diff_lengths) # Move motors by length difference
         correct_lengths = current_lengths
 
+def get_svg_points():
+    files = listdir('./scanning/svgs/')
+
+    print('Choose a file to draw by typing its number:')
+    for i in range(len(files)):
+        print(f'{i}: {files[i][:-4]}')
+
+    idx = int(input())
+    return files[idx]
+
 
 if __name__ == "__main__":
-    #Tk().withdraw()
-    #filename = askopenfilename()
-    
-    #points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-    #points = get_path_of_robot(filename)
+    filename = get_svg_points()
+    points = get_path_of_robot(filename)
+
     #colors = ['k.', 'r.', 'g.', 'b.', 'c.', 'y.']
     #plt.figure()
     #plt.plot([point[0] for point in points], [point[1]+1145 for point in points])
@@ -144,12 +152,9 @@ if __name__ == "__main__":
     #plt.xlim((0, 1829))
     #plt.ylim((-1000,0))
     #plt.show()
-    
 
     motors = MoveMotors((1,0))
     drum = MarkerDrum()
     sensors = Sensors()
-    time.sleep(3)
-    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-    #points = [(914.0, -400.0, 0)]
+    time.sleep(1)
     draw_with_subpoints(motors, drum, sensors, points, 5.0)

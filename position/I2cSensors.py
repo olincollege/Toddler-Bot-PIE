@@ -47,11 +47,10 @@ class Sensors:
                 angle_2_list.pop(0)
                 time_list.pop(0)
                 is_connected = True
-                with open('angle_readings.txt', 'a') as f:
-                    f.write(f'{angle_1_list[len(angle_1_list)-1]*180/pi},{angle_2_list[len(angle_2_list)-1]*180/pi},{block}\n')
                 time.sleep(0.007)
             except OSError:
-                print('DISCONNECTED!!!!!')
+                if is_connected:
+                    print('DISCONNECTED!!!!!')
                 is_connected = False
 
 
@@ -62,16 +61,16 @@ class Sensors:
 
         angle_1_array = np.array(angle_1_list)
         angle_2_array = np.array(angle_2_list)
-        
+
         angle_1_median = np.median(angle_1_array)
         angle_2_median = np.median(angle_2_array)
 
         angle_1_std = np.std(angle_1_array)
         angle_2_std = np.std(angle_2_array)
 
-        angle_1_array = angle_1_array[angle_1_array < angle_1_median + 3*angle_1_std]
-        angle_1_array = angle_1_array[angle_1_array > angle_1_median - 3*angle_1_std]
-        angle_2_array = angle_2_array[angle_2_array < angle_2_median + 3*angle_2_std]
-        angle_2_array = angle_2_array[angle_2_array > angle_2_median - 3*angle_2_std]
+        angle_1_array = angle_1_array[angle_1_array < angle_1_median + 3*angle_1_std + 0.05]
+        angle_1_array = angle_1_array[angle_1_array > angle_1_median - 3*angle_1_std - 0.05]
+        angle_2_array = angle_2_array[angle_2_array < angle_2_median + 3*angle_2_std + 0.05]
+        angle_2_array = angle_2_array[angle_2_array > angle_2_median - 3*angle_2_std - 0.05]
 
         return np.mean(angle_1_array), np.mean(angle_2_array)
