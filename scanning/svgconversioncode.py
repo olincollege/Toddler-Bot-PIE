@@ -16,7 +16,7 @@ BOARD_WIDTH = 1730
 BOARD_HEIGHT = 900 - UPPER_LIMIT
 
 
-def get_path_of_robot(filename):
+def get_path_of_robot(filename, flip=False):
     path = Path(r"./scanning/svgs") / filename
     string = path.read_text(encoding="utf-8")
     
@@ -37,24 +37,42 @@ def get_path_of_robot(filename):
 
     x_offset = (BOARD_WIDTH - width*scale)/2
     new_strokes = []
-    
-    for i, stroke in enumerate(strokes):
-        marker = (i % 5) + 1
-        new_stroke = []
 
-        for j, (x, y) in enumerate(stroke):
-            next_x = x*scale + x_offset
-            next_y = -y*scale - UPPER_LIMIT
-            if j > 0 and (next_x - new_stroke[len(new_stroke)-1][0])**2 + (next_y - new_stroke[len(new_stroke)-1][1])**2 < 200:
-                continue
-            if j == 0:
-                new_stroke.append((next_x, next_y, 0))
+    if flip:
+        for i, stroke in enumerate(strokes):
+            marker = (i % 5) + 1
+            new_stroke = []
 
-            else:
-                new_stroke.append((next_x, next_y, marker))
+            for j, (x, y) in enumerate(stroke):
+                next_x = x*scale + x_offset
+                next_y = y*scale - y_range[1]*scale - UPPER_LIMIT
+                if j > 0 and (next_x - new_stroke[len(new_stroke)-1][0])**2 + (next_y - new_stroke[len(new_stroke)-1][1])**2 < 500:
+                    continue
+                if j == 0:
+                    new_stroke.append((next_x, next_y, 0))
 
-        new_strokes += new_stroke
-        
+                else:
+                    new_stroke.append((next_x, next_y, marker))
+
+            new_strokes += new_stroke
+    else:
+        for i, stroke in enumerate(strokes):
+                marker = (i % 5) + 1
+                new_stroke = []
+
+                for j, (x, y) in enumerate(stroke):
+                    next_x = x*scale + x_offset
+                    next_y = -y*scale - UPPER_LIMIT
+                    if j > 0 and (next_x - new_stroke[len(new_stroke)-1][0])**2 + (next_y - new_stroke[len(new_stroke)-1][1])**2 < 500:
+                        continue
+                    if j == 0:
+                        new_stroke.append((next_x, next_y, 0))
+
+                    else:
+                        new_stroke.append((next_x, next_y, marker))
+
+                new_strokes += new_stroke
+            
     return new_strokes
 
 
