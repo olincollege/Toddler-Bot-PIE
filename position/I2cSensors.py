@@ -59,12 +59,19 @@ class Sensors:
         global  angle_1_list, angle_2_list, time_list, is_connected
         while not is_connected:
             time.sleep(0.1)
-        angle_1_array = np.sort(np.array(angle_1_list))
-        angle_2_array = np.sort(np.array(angle_2_list))
-        #print(angle_2_array[-5:])
-        #angle_1 = (np.mean(angle_1_array[-5:]) + np.mean(angle_1_array[:5]))/2
-        #angle_2 = (np.mean(angle_2_array[-5:]) + np.mean(angle_2_array[:5]))/2
-        #print(time_list[-1] - time_list[0])
-        angle_1 = np.mean(angle_1_array)
-        angle_2 = np.mean(angle_2_array)
-        return angle_1, angle_2
+
+        angle_1_array = np.array(angle_1_list)
+        angle_2_array = np.array(angle_2_list)
+        
+        angle_1_median = np.median(angle_1_array)
+        angle_2_median = np.median(angle_2_array)
+
+        angle_1_std = np.std(angle_1_array)
+        angle_2_std = np.std(angle_2_array)
+
+        angle_1_array = angle_1_array[angle_1_array < angle_1_median + 3*angle_1_std]
+        angle_1_array = angle_1_array[angle_1_array > angle_1_median - 3*angle_1_std]
+        angle_2_array = angle_2_array[angle_2_array < angle_2_median + 3*angle_2_std]
+        angle_2_array = angle_2_array[angle_2_array > angle_2_median - 3*angle_2_std]
+
+        return np.mean(angle_1_array), np.mean(angle_2_array)
