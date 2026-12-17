@@ -61,12 +61,14 @@ class MarkerDrum:
         if marker == self.current_marker:
             self.io_servo.angle = 0
             time.sleep(0.5)
+            self.io_servo.angle = None
             self.out = True
             return
 
         # pull marker back in for switching
         self.io_servo.angle = 90
         time.sleep(0.5)
+        self.io_servo.angle = None
         self.out = False
 
         # if requested position is in, stop
@@ -85,6 +87,8 @@ class MarkerDrum:
 
         # push marker back out and update position
         self.io_servo.angle = 0
+        time.sleep(0.5)
+        self.io_servo.angle = None
         self.out = True
         self.current_marker = marker
 
