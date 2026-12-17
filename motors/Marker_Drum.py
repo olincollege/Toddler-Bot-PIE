@@ -61,16 +61,18 @@ class MarkerDrum:
         if marker == self.current_marker:
             self.io_servo.angle = 0
             time.sleep(0.5)
+            self.io_servo.angle = None
             self.out = True
             return
 
         # pull marker back in for switching
         self.io_servo.angle = 90
         time.sleep(0.5)
+        self.io_servo.angle = None
+        self.out = False
 
         # if requested position is in, stop
         if marker == 0:
-            self.out = False
             return
 
         # determine number of positions to switch
@@ -85,6 +87,8 @@ class MarkerDrum:
 
         # push marker back out and update position
         self.io_servo.angle = 0
+        time.sleep(0.5)
+        self.io_servo.angle = None
         self.out = True
         self.current_marker = marker
 
@@ -96,7 +100,6 @@ class MarkerDrum:
         self.drum_servo.value = 0.2
         if not GPIO.input(self.switch_pin):
             time.sleep(0.3)
-            print('done waiting')
         while True:
             if not GPIO.input(self.switch_pin):
                 if not self.switch_state:
@@ -125,7 +128,9 @@ if __name__ == "__main__":
     #drum.move_to_marker()
     #time.sleep(1)
     #drum.move_to_marker()
-    drum.switch_marker(2)
+    drum.switch_marker(3)
+    time.sleep(1)
+    drum.switch_marker(1)
     time.sleep(1)
     drum.switch_marker(0)
     #while True:

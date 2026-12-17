@@ -6,6 +6,7 @@ and how to get from one position to the next.
 from math import sqrt, sin, cos
 from numpy import array, arctan2
 from numpy.linalg import lstsq
+from time import sleep
 
 
 def calculate_current_position(theta_l, theta_r, phi):
@@ -24,10 +25,10 @@ def calculate_current_position(theta_l, theta_r, phi):
 
     """
     # define constants
-    w_l = 78.74 #94.43288  # mm
-    w_r = 78.74 #69.14871 # mm
+    w_l = 94.43288  # mm
+    w_r = 69.14871 # mm
     w = w_l + w_r
-    h = 40.64 #17.53641  # mm
+    h = 17.53641  # mm
     x_end = 1829  # mm
     winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
     winch_to_marker_angle_l = arctan2(h, w_l)
@@ -48,8 +49,14 @@ def calculate_current_position(theta_l, theta_r, phi):
     y = y_l - sin(phi + winch_to_marker_angle_l)*winch_to_marker_dist_l
 
     if x < 0 or x > x_end:
+        print(f'TILT: {phi}')
+        print(f'LEFT ANGLE: {theta_l*180/3.14159}')
+        print(f'RIGHT ANGLE: {theta_r*180/3.14159}')
         raise RuntimeError(f"Calculated impossible x coordinate at ({x}, {y})")
     if y > -300 or y < -2000:
+        print(f'TILT: {phi}')
+        print(f'LEFT ANGLE: {theta_l}')
+        print(f'RIGHT ANGLE: {theta_r}')
         raise RuntimeError(f"Calculated impossible y coordinate at ({x}, {y})")
 
     return (x, y), tuple(s.transpose().tolist()[0])
@@ -71,9 +78,9 @@ def calculate_next_position(x, y, phi):
     """
 
     # define constants
-    w_l = 78.74 #94.43288  # mm
-    w_r = 78.74 #69.14871 # mm
-    h = 40.64 #17.53641  # mm
+    w_l = 94.43288  # mm
+    w_r = 69.14871 # mm
+    h = 17.53641  # mm
     x_end = 1829  # mm
     winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
     winch_to_marker_angle_l = arctan2(h, w_l)
@@ -97,9 +104,9 @@ def calculate_position_from_lengths(s_l, s_r):
     Estimates position based on string lengths
     """
     # define constant parameters
-    w_l = 78.74 #94.43288  # mm
-    w_r = 78.74 #69.14871 # mm
-    h = 40.64 #17.53641  # mm
+    w_l = 94.43288  # mm
+    w_r = 69.14871 # mm
+    h = 17.53641  # mm
     x_end = 1829  # mm
     winch_to_marker_dist_l = sqrt(h**2 + w_l**2)
     winch_to_marker_dist_r = sqrt(h**2 + w_r**2)
