@@ -56,7 +56,7 @@ def draw_with_subpoints(motors, drum, sensors, points, dist):
         print('STARTING NEW POINT')
         # break down point into coordinates and marker number
         coords = point[:-1]
-        marker = point[2]
+        marker = int(point[2])
         
         #print(f'moving to point {coords}')
         
@@ -72,6 +72,8 @@ def draw_with_subpoints(motors, drum, sensors, points, dist):
         subpoints = space_points_linearly(current_pos, coords, dist)
 
         draw_line(motors, sensors, drum, subpoints, dist, marker)
+    drum.switch_to_marker(1)
+    drum.switch_to_marker(0)
 
 
 def draw_line(motors, sensors, drum, subpoints, dist, marker):
@@ -142,6 +144,7 @@ def get_svg_points():
 if __name__ == "__main__":
     filename = get_svg_points()
     points = pd.read_csv(f'./scanning/csvs/{filename}').to_numpy().tolist()
+    print(points)
 
     #colors = ['k.', 'r.', 'g.', 'b.', 'c.', 'y.']
     #plt.figure()
@@ -155,5 +158,6 @@ if __name__ == "__main__":
     motors = MoveMotors((1,0))
     drum = MarkerDrum()
     sensors = Sensors()
+    print('connected')
     time.sleep(1)
     draw_with_subpoints(motors, drum, sensors, points, 5.0)
