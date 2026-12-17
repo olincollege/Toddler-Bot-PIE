@@ -1,11 +1,9 @@
 from scanning.svgconversioncode import get_path_of_robot
 from position.calculate_position import *
-from motors.stepper_test import MoveMotors
-from position.I2cSensors import Sensors
-from motors.Marker_Drum import MarkerDrum
-#from tkinter import Tk
-#from tkinter.filedialog import askopenfilename
-#from matplotlib import pyplot as plt
+#from motors.stepper_test import MoveMotors
+#from position.I2cSensors import Sensors
+#from motors.Marker_Drum import MarkerDrum
+from matplotlib import pyplot as plt
 from os import listdir
 import time
 
@@ -136,25 +134,26 @@ def get_svg_points():
     for i in range(len(files)):
         print(f'{i}: {files[i][:-4]}')
 
-    idx = int(input())
+    idx = int(input("\nYour choice: "))
     return files[idx]
 
 
 if __name__ == "__main__":
+    flipped = ["snowman_1.svg"]
     filename = get_svg_points()
-    points = get_path_of_robot(filename)
+    points = get_path_of_robot(filename, flip=(filename in flipped))
 
-    #colors = ['k.', 'r.', 'g.', 'b.', 'c.', 'y.']
-    #plt.figure()
-    #plt.plot([point[0] for point in points], [point[1]+1145 for point in points])
-    #for point in points:
-    #    plt.plot(point[0], point[1], colors[point[2]])
-    #plt.xlim((0, 1829))
-    #plt.ylim((-1000,0))
-    #plt.show()
+    colors = ['k.', 'r.', 'g.', 'b.', 'c.', 'y.']
+    plt.figure()
+    #plt.plot([point[0] for point in points], [point[1] for point in points])
+    for point in points:
+        plt.plot(point[0], point[1], colors[point[2]])
+    plt.xlim((0, 1829))
+    plt.ylim((-1000,0))
+    plt.show()
 
-    motors = MoveMotors((1,0))
-    drum = MarkerDrum()
-    sensors = Sensors()
-    time.sleep(1)
-    draw_with_subpoints(motors, drum, sensors, points, 5.0)
+    #motors = MoveMotors((1,0))
+    #drum = MarkerDrum()
+    #sensors = Sensors()
+    #time.sleep(1)
+    #draw_with_subpoints(motors, drum, sensors, points, 5.0)

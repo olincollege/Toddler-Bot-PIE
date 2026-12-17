@@ -45,7 +45,7 @@ def get_path_of_robot(filename, flip=False):
 
             for j, (x, y) in enumerate(stroke):
                 next_x = x*scale + x_offset
-                next_y = y*scale - y_range[1]*scale - UPPER_LIMIT
+                next_y = (y - y_range[1])*scale - UPPER_LIMIT
                 if j > 0 and (next_x - new_stroke[len(new_stroke)-1][0])**2 + (next_y - new_stroke[len(new_stroke)-1][1])**2 < 500:
                     continue
                 if j == 0:
@@ -62,7 +62,7 @@ def get_path_of_robot(filename, flip=False):
 
                 for j, (x, y) in enumerate(stroke):
                     next_x = x*scale + x_offset
-                    next_y = -y*scale - UPPER_LIMIT
+                    next_y = -(y - y_range[0])*scale - UPPER_LIMIT
                     if j > 0 and (next_x - new_stroke[len(new_stroke)-1][0])**2 + (next_y - new_stroke[len(new_stroke)-1][1])**2 < 500:
                         continue
                     if j == 0:
