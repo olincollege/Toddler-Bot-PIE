@@ -10,17 +10,21 @@ from svg.path import parse_path, Move
 from xml.dom import minidom
 
 from pathlib import Path
-BOARD_WIDTH = 1798
-BOARD_HEIGHT = 1145
+UPPER_LIMIT = 350
+OUTER_LIMIT = 300
+BOARD_WIDTH = 1730
+BOARD_HEIGHT = 1000 - UPPER_LIMIT
 
 
 def get_path_of_robot(filename):
-    path = Path(r"C:/Users/maria/Downloads") / filename
+    path = Path(r"./scanning") / filename
     string = path.read_text(encoding="utf-8")
     
     doc = minidom.parseString(string)
-    strokes = points_from_doc(doc, spacing=3, offset=(0, 0))
+    strokes, width = points_from_doc(doc, spacing=100, offset=(0, 0))
     doc.unlink()
+
+    x_offset = BOARD_WIDTH/2 - width/2
 
     new_strokes = []
     
@@ -31,10 +35,10 @@ def get_path_of_robot(filename):
 
         for j, (x, y) in enumerate(stroke):
             if j == 0:
-                new_stroke.append((x, -y, 0))
+                new_stroke.append((x + x_offset, -y - UPPER_LIMIT, 0))
 
             else:
-                new_stroke.append((x, -y, marker))
+                new_stroke.append((x + x_offset, -y - UPPER_LIMIT, marker))
 
         new_strokes+=new_stroke
         
@@ -70,11 +74,12 @@ def points_from_path(path, spacing, scale, offset):
 
 def get_scale(doc):
     svg = doc.documentElement
-    x, y, width, height = map(float, svg.getAttribute("viewBox").split())
-    return min(BOARD_WIDTH / width, BOARD_HEIGHT / height)
+    _, _, width, height = map(float, svg.getAttribute("viewBox").split())
+    scale = min((BOARD_WIDTH - 2*OUTER_LIMIT) / width, BOARD_HEIGHT / height)
+    return scale, width*scale
 
 def points_from_doc(doc, spacing=3, offset=(0, 0)):
-    scale = get_scale(doc)
+    scale, width = get_scale(doc)
     offset = offset[0] + offset[1] * 1j
     strokes = []
     for element in doc.getElementsByTagName("path"):
@@ -90,7 +95,7 @@ def points_from_doc(doc, spacing=3, offset=(0, 0)):
                 current_stroke.extend(points_from_path(segment, spacing, scale, offset))
         if current_stroke:
             strokes.append(current_stroke)
-    return strokes
+    return strokes, width
 
 
 if __name__ == "__main__":
