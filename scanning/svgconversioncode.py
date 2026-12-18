@@ -3,7 +3,6 @@
 # Retrieved 2026-11-03, License - CC BY-SA 4.0
 from pydoc import doc
 
-#import pygame
 import math
 
 from svg.path import parse_path, Move
@@ -91,17 +90,6 @@ def points_from_path(path, spacing, scale, offset):
 
     for distance in range(step):
         yield get_point_at(path, distance / last_step, scale, offset)
-    
-    #step = max(2, int(path.length() * density))
-    #int(path.length() * density)
-    #last_step = step - 1
-
-   # if last_step == 0:
-        #yield get_point_at(path, 0, scale, offset)
-        #return
-
-    #for distance in range(step):
-        #yield get_point_at(path, distance / last_step, scale, offset)
 
 def get_scale(doc):
     svg = doc.documentElement
@@ -133,39 +121,3 @@ if __name__ == "__main__":
     print("hi")
     test_strokes = get_path_of_robot("add-circle-svgrepo-com.svg")
     print(test_strokes[0])
-
-#doc = minidom.parseString(string)
-#points = points_from_doc(doc, spacing=0.6, offset=(0, 0))
-#doc.unlink()
-
-#def order_of_points(points):
-    #pass
-
-'''
-def main():
-    pixels_per_cm = 4
-    screen = pygame.display.set_mode([int(BOARD_WIDTH * pixels_per_cm), int(BOARD_HEIGHT * pixels_per_cm)])
-    
-    screen.fill((255, 255, 255))
-
-    doc = minidom.parseString(string)
-    strokes = points_from_doc(doc, spacing=3, offset=(0, 0))
-    doc.unlink()
-
-    for i, stroke in enumerate(strokes):
-        color = pygame.Color(0, 0, 0)
-        color.hsva = (360 * i / len(strokes), 100, 80, 100)
-        for point in stroke:
-            pygame.draw.circle(screen, color, (point[0] * pixels_per_cm, point[1] * pixels_per_cm), 1)
-
-    pygame.display.flip()
-
-    while 1:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                return
-'''
-
-#pygame.init()
-#main()
-#pygame.quit()

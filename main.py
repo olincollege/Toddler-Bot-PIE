@@ -8,39 +8,6 @@ from os import listdir
 import pandas as pd
 import time
 
-# scan SVG for image
-
-
-def write_long_strokes():
-    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-    current_lengths = (915.0, 915.0)
-
-    for point in points:
-        next_lengths = calculate_next_position(*point[:2])
-        diff_lengths = calculate_position_difference(current_lengths, next_lengths)
-        # move motors to pull string by diff_length
-        current_lengths = next_lengths
-
-def write_short_strokes(length, motors):
-    points = [(914.0, -400.0, 0), (914.0, -600.0, 1), (445.0, -488.0, 1), (1340.0, -643.0, 1)]
-    current_lengths = (1035.0, 995.0)
-
-    for point in points:
-        next_lengths = calculate_next_position(*point[:2])
-        dist = calculate_position_difference(current_lengths, next_lengths)
-        diff = split_lengths_list(dist, length)
-        for d in diff:
-            #print(f"left: {d[0]}, right: {d[1]}")
-            motors.move(d)
-        current_lengths = next_lengths
-
-    return_dist = calculate_position_difference(current_lengths, (1035.0, 995.0))
-    return_diff = split_lengths_list(return_dist, length)
-    for d in return_diff:
-        #print(f"left: {d[0]}, right: {d[1]}")
-        motors.move(d)
-
-
 def draw_with_subpoints(motors, drum, sensors, points, dist):
     """
     draw by linearly spacing points
@@ -98,6 +65,7 @@ def draw_line(motors, sensors, drum, subpoints, dist, marker):
             theta_l, theta_r = sensors.Encoders()
             phi = sensors.IMU()
             current_pos, current_lengths = calculate_current_position(theta_l, theta_r, phi)
+        # Correction code in case the robot gets off path. Commented out because it caused more problems than solutions
         """if sqrt((current_pos[0] - subpoints[i][0])**2 + (current_pos[1] - subpoints[i][1])**2) > 2*dist:
             print('correcting?')
             print(current_pos)
@@ -144,13 +112,12 @@ def get_svg_points():
 if __name__ == "__main__":
     filename = get_svg_points()
     points = pd.read_csv(f'./scanning/csvs/{filename}').to_numpy().tolist()
-    print(points)
 
     #colors = ['k.', 'r.', 'g.', 'b.', 'c.', 'y.']
     #plt.figure()
-    #plt.plot([point[0] for point in points], [point[1] for point in points])
+    ##plt.plot([point[0] for point in points], [point[1] for point in points])
     #for point in points:
-    #    plt.plot(point[0], point[1], colors[point[2]])
+    #    plt.plot(point[0], point[1], colors[int(point[2])])
     #plt.xlim((0, 1829))
     #plt.ylim((-1000,0))
     #plt.show()
