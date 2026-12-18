@@ -8,7 +8,6 @@ from smbus2 import SMBus
 import time
 from numpy import zeros, arctan2, pi
 import numpy as np
-import time
 import board
 from adafruit_lsm6ds.lsm6dso32 import LSM6DSO32
 import threading
